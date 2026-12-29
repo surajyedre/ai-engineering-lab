@@ -19,6 +19,24 @@ The first implemented concept is dynamic token budgeting.
 - `Providers/` - supplies context. `StaticProvider` is a learning provider.
 - `Models.cs` - shared priorities, categories, chunks, and provider interface.
 
+## Recommended source-reading order
+
+Read and understand the files in this order:
+
+1. [Models.cs](ContextAssemblerEngine/Models.cs) - shared context types.
+2. [Providers/StaticProvider.cs](ContextAssemblerEngine/Providers/StaticProvider.cs) -
+   the simplest source of context chunks.
+3. [Budgeting/ContextBudgetPolicy.cs](ContextAssemblerEngine/Budgeting/ContextBudgetPolicy.cs) -
+   model context limits and category weights.
+4. [Budgeting/DynamicBudgetCalculator.cs](ContextAssemblerEngine/Budgeting/DynamicBudgetCalculator.cs) -
+   mandatory-context validation and optional-category allocation.
+5. [Assembly/ContextAssembler.cs](ContextAssemblerEngine/Assembly/ContextAssembler.cs) -
+   provider orchestration, chunk selection, and prompt formatting.
+6. [Program.cs](ContextAssemblerEngine/Program.cs) - runnable experiments and budget output.
+
+Each file begins with comments describing its role and the file that should be
+read before it. Inline comments explain the important budgeting steps.
+
 ## Dynamic budgeting concepts
 
 1. `ContextWindowTokens` is the model's total context limit.
