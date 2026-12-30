@@ -1,0 +1,2 @@
+IAsyncEnumerable<T> streams values asynchronously and avoids loading all results into memory.
+Use await foreach to consume a stream and yield return to produce values from an async iterator.

@@ -1,5 +1,6 @@
 using System.Text;
 using ContextAssemblerEngine.Budgeting;
+using System.Diagnostics;
 
 namespace ContextAssemblerEngine.Assembly;
 
@@ -16,20 +17,24 @@ public sealed record AssemblyResult(
     IReadOnlyList<ContextChunk> SelectedChunks,
     IReadOnlyList<ContextChunk> DroppedChunks,
     int UsedContextTokens,
-    ContextBudgetTrace Budget);
+    ContextBudgetTrace Budget,
+    IReadOnlyList<ProviderOutcome> ProviderOutcomes);
 
 public sealed class ContextAssembler
 {
     private readonly IEnumerable<IContextProvider> _providers;
     private readonly Func<string, int> _tokenCounter;
     private readonly DynamicBudgetCalculator _budgetCalculator = new();
+    private readonly TimeSpan _providerTimeout;
 
     public ContextAssembler(
         IEnumerable<IContextProvider> providers,
-        Func<string, int> tokenCounter)
+        Func<string, int> tokenCounter,
+        TimeSpan? providerTimeout = null)
     {
         _providers = providers;
         _tokenCounter = tokenCounter;
+        _providerTimeout = providerTimeout ?? TimeSpan.FromSeconds(5);
     }
 
     public async Task<string> AssembleAsync(
@@ -63,14 +68,14 @@ public sealed class ContextAssembler
         // concurrently through Task.WhenAll.
         // Memory, retrieval, and order-status providers can run at the same time.
         var providerTasks = _providers.Select(provider =>
-            provider.FetchContextAsync(userQuery, cancellationToken));
+            FetchProviderAsync(provider, userQuery, cancellationToken));
         var providerResults = await Task.WhenAll(providerTasks);
 
         // Step 2: Collect every context piece from all providers into one list.
         // If a provider did not report how many tokens a piece contains,
         // count the text now so the budget calculator can use it.
         var chunks = providerResults
-            .SelectMany(result => result)
+            .SelectMany(result => result.Chunks)
             .Select(chunk =>
             {
                 int tokens = chunk.TokenCount > 0
@@ -170,8 +175,65 @@ public sealed class ContextAssembler
             selectedChunks,
             droppedChunks,
             usedTokens,
-            budget);
+            budget,
+            providerResults.Select(result => result.Outcome).ToList());
     }
+
+    private async Task<ProviderFetchResult> FetchProviderAsync(
+        IContextProvider provider,
+        string userQuery,
+        CancellationToken cancellationToken)
+    {
+        var stopwatch = Stopwatch.StartNew();
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        timeout.CancelAfter(_providerTimeout);
+
+        try
+        {
+            var chunks = (await provider.FetchContextAsync(
+                    userQuery,
+                    timeout.Token))
+                .ToList();
+
+            return new ProviderFetchResult(
+                chunks,
+                new ProviderOutcome(
+                    provider.Name,
+                    true,
+                    chunks.Count,
+                    stopwatch.Elapsed));
+        }
+        catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
+        {
+            return new ProviderFetchResult(
+                [],
+                new ProviderOutcome(
+                    provider.Name,
+                    false,
+                    0,
+                    stopwatch.Elapsed,
+                    $"Timed out after {_providerTimeout.TotalSeconds:0.###} seconds."));
+        }
+        catch (OperationCanceledException)
+        {
+            throw;
+        }
+        catch (Exception exception)
+        {
+            return new ProviderFetchResult(
+                [],
+                new ProviderOutcome(
+                    provider.Name,
+                    false,
+                    0,
+                    stopwatch.Elapsed,
+                    exception.Message));
+        }
+    }
+
+    private sealed record ProviderFetchResult(
+        IReadOnlyList<ContextChunk> Chunks,
+        ProviderOutcome Outcome);
 
     private static string FormatPrompt(IReadOnlyList<ContextChunk> chunks)
     {

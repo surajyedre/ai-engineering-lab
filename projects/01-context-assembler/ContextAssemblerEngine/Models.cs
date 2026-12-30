@@ -131,3 +131,22 @@ public interface IContextProvider
     string Name { get; }
     Task<IEnumerable<ContextChunk>> FetchContextAsync(string query, CancellationToken cancellationToken = default);
 }
+
+public interface ITokenCounter
+{
+    int Count(string text);
+}
+
+public sealed record ProviderOutcome(
+    string ProviderName,
+    bool Succeeded,
+    int ChunkCount,
+    TimeSpan Duration,
+    string? Error = null);
+
+public interface ICompletionAdapter
+{
+    Task<string> CompleteAsync(
+        string prompt,
+        CancellationToken cancellationToken = default);
+}

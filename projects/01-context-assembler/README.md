@@ -50,14 +50,28 @@ In `Program.cs`, experiments are marked with comments. Try changing the
 context window, response reservation, provider priorities, relevance scores,
 and category weights.
 
-## Planned stages
+## Implemented stages
 
 - Priority-based context injection
-- Memory
-- Retrieval
-- Tool allocation
-- Overflow prevention
-- Ollama integration
+- File-backed memory provider
+- Simple text retrieval provider
+- Provider failure isolation and timeout handling
+- Cancellation-aware provider execution
+- Ollama completion adapter
+- Microsoft Semantic Kernel orchestration
+- Model-aware token counting through Microsoft.ML.Tokenizers
+- Budget, overflow, provider, retrieval, and formatting tests
+
+Run the test project:
+
+```powershell
+dotnet test .\projects\01-context-assembler\ContextAssemblerEngine.Tests\ContextAssemblerEngine.Tests.csproj
+```
+
+The demo reads memory and retrieval data from `data/` under the built
+`ContextAssemblerEngine` project. Ollama must be running at
+`http://localhost:11434` with `qwen2.5:1.5b` available. This smaller model
+is used because it runs reliably on machines with limited memory.
 
 ## Documentation
 
