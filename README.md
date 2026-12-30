@@ -13,6 +13,14 @@ retrieval, agents, tool protocols, memory, and multi-agent systems.
 6. Raw MCP tool server
 7. Three-tier memory system
 8. Typed multi-agent swarm
+9. Trajectory eval CI gate
+10. Inter-agent security proxy
+11. Semantic cache + routing gateway
+12. Public architecture teardown
+
+Build the projects in numerical order. Project 12 is the final architecture
+teardown and should synthesize the implementations, benchmarks, and lessons
+from Projects 1–11 rather than be completed as a standalone project first.
 
 The project roadmap is in [docs/project-roadmap.md](docs/project-roadmap.md).
 
