@@ -3,6 +3,33 @@
 This roadmap preserves the twelve-project learning sequence shown in the
 reference screenshots. All implementation targets are .NET projects.
 
+## Recommended implementation order
+
+Build the projects in numerical order from 1 through 12. Project 12 is the
+final public architecture teardown and should summarize the implementation
+experience from Projects 1–11 rather than be built as a standalone project
+first.
+
+The main dependency chain is:
+
+1. Context assembly and model/provider adapters.
+2. Retrieval and reranking.
+3. Knowledge graph retrieval.
+4. Agentic and self-correcting RAG.
+5. Durable workflow state and recovery.
+6. Tool protocol server.
+7. Long-term memory.
+8. Typed multi-agent orchestration.
+9. Trajectory evaluation and CI gating.
+10. Inter-agent security controls.
+11. Semantic caching and model routing.
+12. Public architecture teardown, benchmarks, and ADRs.
+
+Projects 9–11 should reuse the traces, failure handling, provider contracts,
+and evaluation signals established by the earlier projects. Project 10 should
+be tested against the tool and multi-agent traffic produced by Projects 6 and
+8. Project 11 should then route the workloads exercised by Projects 1–10.
+
 ## Project 1: Context Assembler Engine
 
 **Goal**
