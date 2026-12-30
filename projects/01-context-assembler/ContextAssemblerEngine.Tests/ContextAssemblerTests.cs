@@ -4,8 +4,15 @@ using ContextAssemblerEngine.Providers;
 
 namespace ContextAssemblerEngine.Tests;
 
+/// <summary>
+/// Focused tests for the behaviors introduced by Project 1. These tests use
+/// simple in-memory providers and character counters so they run without
+/// Ollama or external services.
+/// </summary>
 public sealed class ContextAssemblerTests
 {
+    // System context and the current query are mandatory; this protects both
+    // from being silently omitted while exercising prompt formatting.
     [Fact]
     public async Task Assemble_IncludesUserQueryAndSystemContext()
     {
@@ -28,6 +35,8 @@ public sealed class ContextAssemblerTests
         Assert.Contains("USERQUERY CONTEXT", result.Prompt);
     }
 
+    // Provider failures must be observable and must not prevent healthy
+    // providers from contributing context.
     [Fact]
     public async Task Assemble_IsolatesProviderFailure()
     {
@@ -48,6 +57,8 @@ public sealed class ContextAssemblerTests
         Assert.Contains("Remembered preference", result.Prompt);
     }
 
+    // Safety/system instructions and the user query must never be silently
+    // dropped. Oversized mandatory context is rejected explicitly.
     [Fact]
     public void Calculate_ThrowsForOversizedMandatoryContext()
     {
@@ -66,6 +77,8 @@ public sealed class ContextAssemblerTests
             calculator.Calculate(new ContextBudgetPolicy(100, 20), chunks));
     }
 
+    // Retrieval relevance should be visible to the assembler; this test ensures
+    // the simple lexical provider returns the best matching document first.
     [Fact]
     public async Task SimpleRetrieval_RanksMatchingDocumentsFirst()
     {

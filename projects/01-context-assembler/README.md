@@ -67,6 +67,46 @@ Semantic Kernel integration lives in
 [`src/ContextAssemblerEngine.Core`](../../src/ContextAssemblerEngine.Core).
 This runnable project consumes that shared library.
 
+## How the new pieces fit together
+
+- `data/memory.json` is a small, editable JSON list of remembered facts.
+  Each item needs `text`; `relevance` and `timestamp` are optional.
+- `data/retrieval/*.txt` contains local documents. `SimpleTextRetrievalProvider`
+  performs a basic term-match score, so it is a learning replacement for
+  BM25 or embedding retrieval rather than a production search engine.
+- `appsettings.json` controls the Ollama endpoint/model, HTTP timeout, model
+  context window, and response reservation. Restart the demo after changing it.
+- `ContextAssembler` asks all registered providers for context, counts chunks,
+  applies mandatory and optional budgets, and produces both a prompt and a
+  trace. Provider failures are reported instead of aborting healthy providers.
+- `OllamaCompletionAdapter` translates prompts to Ollama's local
+  `/api/generate` endpoint. `OllamaSemanticKernelAdapter` exposes that adapter
+  as a Semantic Kernel function for orchestration experiments.
+- `MicrosoftMlTokenCounter` adapts Microsoft.ML.Tokenizers to the shared
+  `ITokenCounter` contract. Replace the tokenizer only if the target model
+  requires a different vocabulary.
+
+## Experiments to try
+
+1. Change `Ollama:Model` to another installed model, then run the demo.
+   Compare answer quality and startup time. Use `ollama list` to see installed
+   models before changing this value.
+2. Reduce `Ollama:TimeoutSeconds` to observe timeout handling. Increase it
+   again if local CPU inference needs more time.
+3. Change `Context:WindowTokens` and `ReservedResponseTokens`. Watch the budget
+   trace to see how the available prompt and optional budget change.
+4. Edit `data/memory.json` and add a second fact. The memory provider filters
+   facts by the current query, so include words related to the demo query.
+5. Add another `.txt` file under `data/retrieval/`. Query for its unique words
+   and observe whether it is ranked before the existing document.
+6. Change provider priority/relevance in `Program.cs` or in provider data.
+   Compare selected and dropped chunks in the final trace.
+7. Register a temporary failing provider or use a bad Ollama endpoint. Confirm
+   that provider outcomes are reported and the rest of the assembly continues.
+8. Replace `qwen2.5:1.5b` with a different Ollama model and compare token usage,
+   answer quality, memory use, and latency. Keep the model and tokenizer
+   compatible with the target deployment.
+
 Run the test project:
 
 ```powershell
