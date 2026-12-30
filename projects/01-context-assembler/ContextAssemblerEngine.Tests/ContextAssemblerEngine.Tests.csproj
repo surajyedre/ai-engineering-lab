@@ -24,6 +24,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\ContextAssemblerEngine\ContextAssemblerEngine.csproj" />
+    <ProjectReference Include="..\..\..\src\ContextAssemblerEngine.Core\ContextAssemblerEngine.Core.csproj" />
   </ItemGroup>
 
 </Project>

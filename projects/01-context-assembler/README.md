@@ -62,6 +62,11 @@ and category weights.
 - Model-aware token counting through Microsoft.ML.Tokenizers
 - Budget, overflow, provider, retrieval, and formatting tests
 
+The reusable context assembly, budgeting, provider, tokenization, Ollama, and
+Semantic Kernel integration lives in
+[`src/ContextAssemblerEngine.Core`](../../src/ContextAssemblerEngine.Core).
+This runnable project consumes that shared library.
+
 Run the test project:
 
 ```powershell

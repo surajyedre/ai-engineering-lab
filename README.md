@@ -26,8 +26,8 @@ The project roadmap is in [docs/project-roadmap.md](docs/project-roadmap.md).
 
 ## Shared architecture
 
-The reusable foundation lives under `src/`. Runnable demonstrations and
-portfolio projects live under `projects/`.
+The reusable foundation lives under [`src/`](src/). Runnable demonstrations and
+portfolio projects live under [`projects/`](projects/).
 
 Later projects should reference the shared .NET projects rather than copying
 the assembler or model integrations.
