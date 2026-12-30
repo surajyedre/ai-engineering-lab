@@ -1,7 +1,7 @@
 # AI Engineering Project Roadmap
 
-This roadmap preserves the eight-project learning sequence shown in the
-reference screenshot. All implementation targets are .NET projects.
+This roadmap preserves the twelve-project learning sequence shown in the
+reference screenshots. All implementation targets are .NET projects.
 
 ## Project 1: Context Assembler Engine
 
@@ -291,6 +291,140 @@ state, consensus, conflict resolution, and supervisor orchestration.
 - Memory/retrieval/tool providers.
 - Model adapters.
 - Failure, cancellation, and trace patterns.
+
+## Project 9: Trajectory Eval CI Gate
+
+**Goal**
+
+Build an evaluation pipeline that grades complete agent trajectories rather
+than only final answers, then blocks pull requests when quality regresses.
+
+**Learning outcomes**
+
+- Grade agent decisions at each step.
+- Compare trajectories against golden execution DAGs.
+- Detect regressions using repeatable datasets.
+- Calibrate an LLM-as-judge with deterministic rules.
+- Block releases or pull requests on quality thresholds.
+- Diagnose failures by tool, retrieval, and reasoning step.
+
+**Implementation**
+
+- .NET evaluation library and CI-capable runner.
+- Step-level grader contracts.
+- Golden trajectory/DAG fixtures.
+- PR blocking threshold policy.
+- LLM-as-judge adapter with calibration and deterministic fallbacks.
+- Regression detection and evaluation reports.
+- Test suite with reproducible fixtures.
+
+**Project 1 reuse**
+
+- Shared traces and diagnostics.
+- Provider/model adapters.
+- Cancellation and timeout patterns.
+- Context assembly and budget metrics.
+
+## Project 10: Inter-Agent Security Proxy
+
+**Goal**
+
+Build a security boundary that protects agents and tools from malicious
+messages, prompt injection, sensitive-data disclosure, and excessive
+privilege.
+
+**Learning outcomes**
+
+- Mask PII and sensitive identifiers.
+- Detect and sanitize cross-agent prompt injection.
+- Apply least-privilege tool permissions.
+- Defend against indirect prompt injection.
+- Audit agent-to-agent and agent-to-tool traffic.
+- Fail closed on policy violations.
+
+**Implementation**
+
+- .NET security proxy for agent and tool traffic.
+- PII detection and masking.
+- Prompt-injection and instruction-conflict scanning.
+- Tool permission and capability scopes.
+- Policy decision and enforcement pipeline.
+- Structured security audit logs.
+- Red-team fixtures and security tests.
+
+**Project 1 reuse**
+
+- Provider failure and diagnostic conventions.
+- Context chunk metadata and provenance.
+- Cancellation and timeout handling.
+- Model adapters and request tracing.
+
+## Project 11: Semantic Cache + Routing Gateway
+
+**Goal**
+
+Build a gateway that routes requests to appropriate models and caches similar
+requests semantically to reduce cost and latency.
+
+**Learning outcomes**
+
+- Analyze prompt complexity and entropy.
+- Route requests based on model capability and cost.
+- Create embedding-based semantic cache keys.
+- Tune cache similarity thresholds and TTL.
+- Implement cost-aware model fallback.
+- Apply degradation chains and circuit breakers.
+
+**Implementation**
+
+- .NET API gateway and routing service.
+- Prompt complexity/entropy analysis.
+- Model capability, cost, and latency routing.
+- Embedding-based semantic cache.
+- Cache invalidation and TTL policy.
+- Cost kill-switches and fallback routing.
+- Degradation, retry, and circuit-breaker policies.
+- Request-level cost and latency metrics.
+
+**Project 1 reuse**
+
+- Model completion interfaces.
+- Token counting and context budgeting.
+- Provider failure isolation.
+- Retry, cancellation, timeout, and diagnostic patterns.
+
+## Project 12: Public Architecture Teardown
+
+**Goal**
+
+Publish a detailed architecture teardown that explains trade-offs, system
+topology, cost, benchmarks, and reproducible design decisions.
+
+**Learning outcomes**
+
+- Document system architecture with clear boundaries.
+- Analyze cost per task and model usage.
+- Compare deployment topologies.
+- Produce reproducible benchmarks.
+- Record architecture decisions and consequences.
+- Explain failure modes and operational trade-offs.
+
+**Implementation**
+
+- Architecture overview and topology diagrams.
+- Deep dives into retrieval, memory, agents, tools, and security.
+- Cost-per-task analysis and routing scenarios.
+- Reproducible benchmark harness and published results.
+- Architecture Decision Records (ADRs).
+- Failure-mode and degradation analysis.
+- Deployment and operational runbooks.
+
+**Project 1 reuse**
+
+- Existing project benchmarks and traces.
+- Shared architecture vocabulary.
+- Provider, model, and context metrics.
+- Lessons from Projects 2–11.
 
 ## Portfolio guidance
 
